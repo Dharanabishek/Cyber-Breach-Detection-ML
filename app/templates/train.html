@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Train Model - Cyber Breach Detection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div class="text-center mb-4">
+                <i class="fas fa-cogs fa-4x" style="color: #e94560;"></i>
+                <h3 class="mt-3">Train Machine Learning Model</h3>
+                <p class="text-muted">Train the model using TF-IDF + Random Forest Classifier</p>
+            </div>
+            
+            <div class="alert alert-info">
+                <h5><i class="fas fa-info-circle"></i> Training Configuration</h5>
+                <ul>
+                    <li><strong>Vectorizer:</strong> TF-IDF (Term Frequency-Inverse Document Frequency)</li>
+                    <li><strong>Classifier:</strong> Random Forest (100 estimators)</li>
+                    <li><strong>Train/Test Split:</strong> 80% / 20%</li>
+                    <li><strong>Random State:</strong> 42</li>
+                </ul>
+            </div>
+            
+            <form method="POST" action="{{ url_for('train') }}">
+                <div class="text-center">
+                    <p>Click the button below to start training the model with your uploaded dataset.</p>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-play"></i> Start Training
+                    </button>
+                </div>
+            </form>
+            
+            <div class="mt-4">
+                <h5><i class="fas fa-list"></i> Training Process</h5>
+                <ol>
+                    <li>Load and preprocess the dataset</li>
+                    <li>Apply TF-IDF Vectorization to convert URLs to numerical features</li>
+                    <li>Split data into training (80%) and testing (20%) sets</li>
+                    <li>Train Random Forest Classifier on training data</li>
+                    <li>Evaluate model on test data</li>
+                    <li>Save trained model and vectorizer as pickle files</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

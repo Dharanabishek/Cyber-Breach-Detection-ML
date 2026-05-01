@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Dataset - Cyber Breach Detection{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div class="text-center mb-4">
+                <i class="fas fa-upload fa-4x" style="color: #e94560;"></i>
+                <h3 class="mt-3">Upload Dataset</h3>
+                <p class="text-muted">Upload a CSV file containing website URLs and labels</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+                <div class="mb-4">
+                    <label for="file" class="form-label">Select CSV File</label>
+                    <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
+                </div>
+                
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle"></i> CSV Format Requirements</h5>
+                    <p class="mb-0">Your CSV file must have two columns:</p>
+                    <ul class="mb-0 mt-2">
+                        <li><strong>url</strong> - The website URL to analyze</li>
+                        <li><strong>label</strong> - The classification (good/safe for safe, bad/phishing/malicious for phishing)</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Sample CSV Format</h5>
+                    <pre class="mb-0">url,label
+https://google.com,good
+https://example.com,good
+https://suspicious-site.com,bad
+https://phishing-test.com,phishing</pre>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-upload"></i> Upload Dataset
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

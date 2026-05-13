@@ -220,7 +220,13 @@ def train():
                 return 1
 
             y = y.apply(to_label_binary)
-            
+
+            # Ensure we have both classes after conversion (otherwise training can crash/degenerate)
+            class_counts = y.value_counts().to_dict()
+            if len(class_counts) < 2:
+                flash(f'Not enough class variety in labels. Counts: {class_counts}', 'danger')
+                return redirect(url_for('train'))
+
             # Split data
             X_train, X_test, y_train, y_test = train_test_split(
                 X, y, test_size=0.2, random_state=42
@@ -322,11 +328,7 @@ def predict():
             # Store result in session
             session['last_url'] = url
             session['last_prediction'] = 'Phishing Website' if prediction == 1 else 'Safe Website'
-            # Confidence (safe if model supports probabilities)
-            if hasattr(model, 'predict_proba'):
-                session['last_confidence'] = float(max(model.predict_proba(url_tfidf)[0]) * 100)
-            else:
-                session['last_confidence'] = 0
+            session['last_confidence'] = max(model.predict_proba(url_tfidf)[0]) * 100
             
             return redirect(url_for('result'))
             

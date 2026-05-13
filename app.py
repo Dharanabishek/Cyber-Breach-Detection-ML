@@ -51,8 +51,10 @@ def init_db():
 init_db()
 
 def allowed_file(filename):
-    """Check if file extension is allowed"""
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    """Check if file extension is allowed."""
+    if not filename or '.' not in filename:
+        return False
+    return filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def get_db_connection():
     """Get database connection"""
@@ -201,8 +203,23 @@ def train():
             X = df['url'].fillna('')
             y = df['label'].fillna('bad')
             
-            # Convert labels to binary
-            y = y.apply(lambda x: 1 if x in ['bad', 'phishing', 'malicious', '1'] else 0)
+            # Convert labels to binary (robust mapping)
+            def to_label_binary(v):
+                s = str(v).strip().lower()
+                safe_tokens = {
+                    'good', 'safe', 'benign', '0', 'clean'
+                }
+                phishing_tokens = {
+                    'bad', 'phishing', 'malicious', '1', 'dirty'
+                }
+                if s in phishing_tokens:
+                    return 1
+                if s in safe_tokens:
+                    return 0
+                # Fallback: treat unknowns as phishing to be conservative
+                return 1
+
+            y = y.apply(to_label_binary)
             
             # Split data
             X_train, X_test, y_train, y_test = train_test_split(
@@ -305,7 +322,11 @@ def predict():
             # Store result in session
             session['last_url'] = url
             session['last_prediction'] = 'Phishing Website' if prediction == 1 else 'Safe Website'
-            session['last_confidence'] = max(model.predict_proba(url_tfidf)[0]) * 100
+            # Confidence (safe if model supports probabilities)
+            if hasattr(model, 'predict_proba'):
+                session['last_confidence'] = float(max(model.predict_proba(url_tfidf)[0]) * 100)
+            else:
+                session['last_confidence'] = 0
             
             return redirect(url_for('result'))
             
